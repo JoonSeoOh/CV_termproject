@@ -3,13 +3,19 @@
 
     python run.py --panorama          # final panoramas of Set 1 and Set 2 -> results/panorama/
     python run.py --exp e2            # one experiment -> results/e2/
+    python run.py --exp verify        # cross-check against OpenCV -> results/verify/
+    python run.py --exp extras        # techniques beyond the lecture, switched off -> results/extras/
     python run.py --exp all           # every experiment
-Experiments: e1a e1b e2 e3 e4 e5 e6 e7 e8 e9 (E3 and E7 need the hand-marked check points in data/)
+Experiments: e1a e1b e2 e3 e4 e5 e6 e7 e8 e9 verify extras
+(E3, E4, E7 and parts of verify/extras use the hand-marked check points in data/)
 """
 import argparse
 import time
 
 from panorama.experiments import EXPERIMENTS
+from panorama.checks import CHECKS
+
+EXPERIMENTS = {**EXPERIMENTS, **CHECKS}
 
 
 def main():

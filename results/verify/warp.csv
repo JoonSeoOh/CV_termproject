@@ -1,0 +1,9 @@
+frame,interp,pixels_compared,mean_abs_diff,p99_abs_diff,max_abs_diff,pixels_diff_gt1,of_which_half_tie,of_which_border_band,unexplained,mask_disagree_px
+0,bilinear,1468560,0.0003,0.0033,0.018,0,0,0,0,0
+0,nearest,1468560,0.0005,0.0,82.0,54,54,0,0,0
+1,bilinear,913616,0.0,0.0,0.0,0,0,0,0,0
+1,nearest,913616,0.0,0.0,0.0,0,0,0,0,0
+2,bilinear,1446896,0.0003,0.0034,0.0164,0,0,0,0,0
+2,nearest,1446896,0.0005,0.0,95.0,60,60,0,0,0
+3,bilinear,4815581,0.0389,0.0047,73.7732,5770,10,5760,0,5
+3,nearest,4815581,0.0005,0.0,97.0,301,301,0,0,5

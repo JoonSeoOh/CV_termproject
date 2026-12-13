@@ -31,20 +31,22 @@ def normalize_points(p):
     return T, (p - c) * s
 
 
-def dlt(p, q, normalize=True):
+def dlt(p, q, normalize=True, dtype=np.float64):
     """Homography from >= 4 correspondences by the direct linear transform.
 
     Builds the 2n x 9 matrix A of the lecture (slide 41) and takes h as the right singular vector
     of the smallest singular value, which is the eigenvector of A^T A with the smallest eigenvalue
     but avoids squaring the condition number.
+    dtype: precision of A and of the SVD (float32 only to show why normalization matters, extras).
     """
     p = np.asarray(p, np.float64)
     q = np.asarray(q, np.float64)
     if normalize:
         Tp, p = normalize_points(p)
         Tq, q = normalize_points(q)
+    p, q = p.astype(dtype), q.astype(dtype)
     n = len(p)
-    A = np.zeros((2 * n, 9))
+    A = np.zeros((2 * n, 9), dtype)
     x, y = p[:, 0], p[:, 1]
     xp, yp = q[:, 0], q[:, 1]
     A[0::2, 0], A[0::2, 1], A[0::2, 2] = x, y, 1
@@ -52,7 +54,7 @@ def dlt(p, q, normalize=True):
     A[1::2, 3], A[1::2, 4], A[1::2, 5] = x, y, 1
     A[1::2, 6], A[1::2, 7], A[1::2, 8] = -yp * x, -yp * y, -yp
     _, _, Vt = np.linalg.svd(A)
-    H = Vt[-1].reshape(3, 3)
+    H = Vt[-1].reshape(3, 3).astype(np.float64)
     if normalize:
         H = np.linalg.inv(Tq) @ H @ Tp
     return H / H[2, 2] if abs(H[2, 2]) > 1e-12 else H
@@ -110,7 +112,7 @@ def needed_iterations(w, conf=0.99, n=4):
 
 
 def ransac_homography(p, q, n_iter=1000, tau=3.0, refit=True, normalize=True, rng=None,
-                      adaptive=False, conf=0.99, batch=256):
+                      adaptive=False, conf=0.99, batch=256, skip_degenerate=True):
     """RANSAC with 4-point DLT samples (evaluated in batches; same result as one at a time).
 
     Each iteration draws 4 distinct matches, fits H by DLT, and counts matches whose transfer
@@ -118,13 +120,14 @@ def ransac_homography(p, q, n_iter=1000, tau=3.0, refit=True, normalize=True, rn
     refit=True : after the loop, re-estimate H by DLT on all inliers of the best sample and
                  recount (the best sample is not the best homography)
     adaptive   : stop once the iteration count reaches needed_iterations(best inlier ratio)
+    skip_degenerate=False : fit degenerate samples too (only for the extras experiment)
     Returns (H, inlier mask, info dict).
     """
     rng = np.random.default_rng(0) if rng is None else rng
     p = np.asarray(p, np.float64)
     q = np.asarray(q, np.float64)
     n = len(p)
-    info = {"iterations": 0, "first_best_iter": 0, "n_matches": n}
+    info = {"iterations": 0, "first_best_iter": 0, "n_matches": n, "degenerate_samples": 0}
     if n < 4:
         return None, np.zeros(n, bool), info
     best_cnt, best_H, best_mask = -1, None, None
@@ -136,7 +139,9 @@ def ransac_homography(p, q, n_iter=1000, tau=3.0, refit=True, normalize=True, rn
         idx = np.argsort(rng.random((b, n)), axis=1)[:, :4] if n <= 64 else \
             np.array([rng.choice(n, 4, replace=False) for _ in range(b)])
         P, Q = p[idx], q[idx]
-        ok = ~(_degenerate_batch(P) | _degenerate_batch(Q))
+        degen = _degenerate_batch(P) | _degenerate_batch(Q)
+        info["degenerate_samples"] += int(degen.sum())
+        ok = ~degen if skip_degenerate else np.ones(b, bool)
         if ok.any():
             Hs = dlt_batch(P[ok], Q[ok], normalize)
             proj = np.einsum("bij,nj->bni", Hs, ph)

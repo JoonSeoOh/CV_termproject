@@ -24,6 +24,8 @@ python tools/mark_checkpoints.py e7     # check points between src frames 300 an
 | `--exp e7` | frame interval 5/15/30/60: inliers, accumulated error | `results/e7/` |
 | `--exp e8` | reference frame: area stretch, canvas size | `results/e8/` |
 | `--exp e9` | parallax (Set 2 vs Set 1), at tau 3 and the final tau | `results/e9/` |
+| `--exp verify` | cross-check against OpenCV (BFMatcher, findHomography, warpPerspective, SIFT, Stitcher) | `results/verify/` |
+| `--exp extras` | techniques beyond the lecture switched off (normalization, refit, degenerate check, w<=0 check, half-pixel border, canvas offset) | `results/extras/` |
 
 All random choices use fixed seeds, so every number in the report is reproduced by these commands.
 
@@ -38,8 +40,9 @@ All random choices use fixed seeds, so every number in the report is reproduced 
 | warping | `panorama/warp.py`: `warp_inverse()`, `warp_forward()` |
 | blending | `panorama/blend.py`: `blend_all()` |
 | pipeline | `panorama/pipeline.py`: `run_panorama()` and `Config` |
+| experiments | `panorama/experiments.py` (E1a-E9), `panorama/checks.py` (verify, extras) |
 
-OpenCV is used only for image I/O, color conversion and drawing (and in cross-checks). Blurring,
+OpenCV is used only for image I/O, color conversion and drawing, and in the cross-check `--exp verify`. Blurring,
 derivatives and resampling are written in NumPy (`panorama/filters.py`).
 
 ## Data

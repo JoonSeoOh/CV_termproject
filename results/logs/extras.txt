@@ -1,0 +1,26 @@
+
+===== extras =====
+| item | pair | setting | cond_A_s1_over_s8 | cond_column_equilibrated | col_scale_max_over_min | cp_err_float64 | cp_err_float32 | cp_err_eig_AtA_float32 | cp_err_mean | cp_err_std | degenerate_samples_per_2000 | inliers_on | inliers_off | cp_err_on | cp_err_off | det_H | note | canvas | valid | frames_beyond_infinity | last_frame_w | last_frame_corners_x | last_frame_signed_area | holes | hole_pct | offset | content_lost_pct | frames_affected |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| normalization | 0-1 | off | 3243907.415 | 38.293 | 939165.000 | 4.855 | 4.855 | 4.858 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| normalization | 0-1 | on | 3.404 | 2.757 | 4.871 | 4.813 | 4.813 | 4.813 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| normalization | 1-2 | off | 3084212.273 | 34.617 | 930910.000 | 1.705 | 1.705 | 1.705 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| normalization | 1-2 | on | 3.913 | 2.786 | 7.329 | 1.729 | 1.729 | 1.729 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| normalization | 2-3 | off | 2086678.905 | 30.188 | 1084710.000 | 2.630 | 2.630 | 2.629 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| normalization | 2-3 | on | 4.043 | 2.668 | 10.489 | 2.561 | 2.561 | 2.561 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| refit | 0-1 | off (4-point model) |  |  |  |  |  |  | 5.007 | 0.400 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| refit | 0-1 | on |  |  |  |  |  |  | 4.833 | 0.109 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| degenerate check | 0-1 | on vs off |  |  |  |  |  |  |  |  | 3.100 | 1214.700 | 1214.700 | 4.833 | 4.833 |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| refit | 1-2 | off (4-point model) |  |  |  |  |  |  | 2.028 | 0.294 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| refit | 1-2 | on |  |  |  |  |  |  | 1.750 | 0.018 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| degenerate check | 1-2 | on vs off |  |  |  |  |  |  |  |  | 4.000 | 1346.800 | 1346.800 | 1.750 | 1.750 |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| refit | 2-3 | off (4-point model) |  |  |  |  |  |  | 3.574 | 0.493 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| refit | 2-3 | on |  |  |  |  |  |  | 2.642 | 0.062 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| degenerate check | 2-3 | on vs off |  |  |  |  |  |  |  |  | 7.000 | 931.300 | 931.300 | 2.642 | 2.642 |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| degenerate check | synthetic (3 of 4 points collinear) | DLT on it |  |  |  |  |  |  |  |  |  |  |  |  |  | 0.000 | rank-deficient A: the sample does not define a homography |  |  |  |  |  |  |  |  |  |  |  |
+| w<=0 check | first-frame reference | on |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 9297x4401 | False | [3] | [1.0, -0.184, -0.229, 0.956] |  |  |  |  |  |  |  |
+| w<=0 check | first-frame reference | off (plain division) |  |  |  |  |  |  |  |  |  |  |  |  |  |  | corners with w<0 land on the wrong side (mirrored); the box is meaningless | 15689x4740 |  |  |  | [1453.0, -6394.0, -5338.0, 1565.0] | 10739666.738 |  |  |  |  |  |
+| half-pixel border | set1 panorama | on |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 0 | 0.000 |  |  |  |
+| half-pixel border | set1 panorama | off |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 24459 | 0.281 |  |  |  |
+| canvas translation | set1 panorama | off (canvas starts at ref origin) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | (975, 615) | 29.857 | frame 0 (left of ref) and the top of every frame |
+(extras took 31.3 s)

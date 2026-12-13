@@ -1,0 +1,4 @@
+pair,matches_ours,matches_cv2_bf,matches_identical,inliers_ours,inliers_cv2_ransac,inlier_overlap,ransac_H_diff_mean_px,ransac_H_diff_max_px,ls_H_diff_mean_px,ls_H_diff_max_px,cv2sift_keypoints,cv2sift_inliers,ours_keypoints,cp_err_ours,cp_err_cv2_ransac,cp_err_cv2sift_pipeline
+0-1,1337,1337,1337,1226,1183,1168,2.1014,10.5682,0.8389,6.0809,5058/5474,1396,4502/5836,4.7715,5.0641,4.8755
+1-2,1485,1485,1485,1345,1338,1330,3.4578,21.6889,0.2911,1.7231,5474/3929,1315,5836/4883,1.7641,2.2265,2.1407
+2-3,1059,1059,1059,929,904,896,6.0338,39.2126,0.3294,1.5159,3929/2388,946,4883/3516,2.6154,2.61,2.4325

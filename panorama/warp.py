@@ -87,7 +87,7 @@ def footprint(H, w, h, size):
     return mask
 
 
-def warp_inverse(img, H, size, interp="bilinear"):
+def warp_inverse(img, H, size, interp="bilinear", half_pixel=True):
     """Inverse warping: for each canvas pixel, sample the source at H^-1 (x, y).
 
     img: (h, w, C) float. Returns (warped (Hc, Wc, C) float32, mask of pixels with a value).
@@ -103,7 +103,7 @@ def warp_inverse(img, H, size, interp="bilinear"):
     src, ws = project_h(np.linalg.inv(H), np.c_[xs.ravel(), ys.ravel()].astype(np.float64))
     sx, sy = src[:, 0], src[:, 1]
     if interp == "bilinear":
-        v, ok = sample_bilinear(img, sx, sy)
+        v, ok = sample_bilinear(img, sx, sy, half_pixel=half_pixel)
     else:
         v, ok = sample_nearest(img, sx, sy)
     ok &= ws > 0
