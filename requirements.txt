@@ -1,0 +1,3 @@
+numpy>=2.0
+opencv-python>=4.8   # image/video I/O, color conversion, drawing, cross-check only
+matplotlib>=3.8      # figures

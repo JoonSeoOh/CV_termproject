@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+# course handouts (not ours to redistribute)
+*.pdf
+# original videos: shared via link or added explicitly
+*.MOV
+*.mov
+*_h264.mp4
