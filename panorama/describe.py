@@ -1,8 +1,10 @@
 """SIFT descriptor.
 
-Baseline (the lecture's version, the starting point of E1b):
-  dominant orientation = peak of a 36-bin gradient histogram, a 16 x 16 window turned to that
-  orientation, 4 x 4 cells of 8-bin histograms, normalized to unit length.
+Baseline (Lecture 6, slides 86-91, and the handout; the starting point of E1b):
+  a 16 x 16 window around the key-point AT THE SELECTED SCALE (the Gaussian image of its octave
+  and layer); dominant orientation = peak of a 36-bin (10 deg) magnitude histogram of that window;
+  the window turned to that orientation (handout: "a 16x16 window turned to that orientation");
+  4 x 4 cells of 8-bin (45 deg) histograms; normalized to unit length.
 
 Every change to it is a flag in DescriptorConfig, so that E1b can add improvements one at a time
 and remove each one from the final version (ablation).
@@ -16,10 +18,11 @@ from .filters import gaussian_blur, central_diff, sample_bilinear, sample_neares
 @dataclass(frozen=True)
 class DescriptorConfig:
     # where the 16 x 16 window is sampled
-    #   "fixed"  : full-resolution image, 1 pixel per sample (scale is ignored)
-    #   "octave" : Gaussian image of the key-point's octave/layer, 1 octave-pixel per sample
+    #   "octave" : Gaussian image of the key-point's octave/layer, 1 octave-pixel per sample (lecture)
     #   "scale"  : same image, sample spacing proportional to the key-point scale (Lowe Sec. 6.1)
-    window: str = "fixed"
+    #   "fixed"  : full-resolution image, 1 pixel per sample (scale ignored; for comparison only)
+    window: str = "octave"
+    orient_lowe: bool = False     # orientation from a Gaussian-weighted (1.5 sigma) circular region (Lowe Sec. 5)
     interp: bool = False          # bilinear sampling of the rotated grid instead of nearest
     gauss_weight: bool = False    # Gaussian weight over the window, sigma = half its width
     trilinear: bool = False       # soft assignment to neighbouring cells and orientation bins
@@ -56,23 +59,33 @@ def _sample(img, x, y, interp):
     return (sample_bilinear if interp else sample_nearest)(img, x, y, 0.0)[0]
 
 
-def _orientations(gx, gy, cx, cy, sig, multi):
-    """Dominant orientation(s) of each key-point from a 36-bin histogram.
+def _orientations(gx, gy, cx, cy, sig, spacing, multi, lowe):
+    """Dominant orientation(s) of each key-point from a 36-bin (10 deg) histogram.
 
-    The histogram covers radius 3 * 1.5 sig, weighted by magnitude and a Gaussian of 1.5 sig.
+    lowe=False (lecture): magnitude histogram of the same axis-aligned 16 x 16 window that the
+                          descriptor uses (sample spacing `spacing`, one value per group).
+    lowe=True  (Lowe 2004, Sec. 5): circular region of radius 3 * 1.5 sig, weighted by magnitude
+                          and a Gaussian of 1.5 sig.
     Returns a list of (keypoint index, angle in radians).
     """
-    sw = 1.5 * sig
-    R = int(np.ceil(3 * sw))
-    d = np.arange(-R, R + 1, dtype=np.float64)
-    dx, dy = np.meshgrid(d, d)
-    keep = (dx ** 2 + dy ** 2) <= R * R
-    dx, dy = dx[keep], dy[keep]
+    if lowe:
+        sw = 1.5 * sig
+        R = int(np.ceil(3 * sw))
+        d = np.arange(-R, R + 1, dtype=np.float64)
+        dx, dy = np.meshgrid(d, d)
+        keep = (dx ** 2 + dy ** 2) <= R * R
+        dx, dy = dx[keep], dy[keep]
+        wgt = np.exp(-(dx ** 2 + dy ** 2) / (2 * sw * sw))
+    else:
+        d = (np.arange(16, dtype=np.float64) - 7.5) * spacing
+        dx, dy = np.meshgrid(d, d)
+        dx, dy = dx.ravel(), dy.ravel()
+        wgt = np.ones_like(dx)
     X = cx[:, None] + dx[None]
     Y = cy[:, None] + dy[None]
     sx, ok = sample_nearest(gx, X, Y)
     sy, _ = sample_nearest(gy, X, Y)
-    mag = np.hypot(sx, sy) * np.exp(-(dx ** 2 + dy ** 2) / (2 * sw * sw))[None] * ok
+    mag = np.hypot(sx, sy) * wgt[None] * ok
     ang = np.mod(np.arctan2(sy, sx), 2 * np.pi)
     b = np.minimum((ang / (2 * np.pi) * 36).astype(int), 35)
     hist = np.zeros((len(cx), 36))
@@ -181,8 +194,9 @@ def sift_describe(gray, kp, ss=None, cfg=BASELINE):
             sig = ss.sigma0 * 2.0 ** (kp.layer[ids] / ss.s)   # scale in octave pixels
             sig_or = sig
             spacing = (cfg.magnification * sig * 4 / 16) if cfg.window == "scale" else np.ones(len(ids))
-        # orientation radius is one value per group (layer scale), taken from the first member
-        ori = _orientations(gx, gy, cx, cy, float(np.median(sig_or)), cfg.multi_orient)
+        # orientation window is one size per group (layer scale): use the group median
+        ori = _orientations(gx, gy, cx, cy, float(np.median(sig_or)), float(np.median(spacing)),
+                            cfg.multi_orient, cfg.orient_lowe)
         if not ori:
             continue
         j = np.array([o[0] for o in ori])
