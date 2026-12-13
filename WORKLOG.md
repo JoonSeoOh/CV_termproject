@@ -61,3 +61,45 @@
     - Set 1 관찰: 앞쪽 차가 비교적 가까움 → 손으로 회전하면 카메라 중심이 조금 이동해서 차에 작은 시차가 생길 수 있음. 정합 잔차가 남으면 보고서에서 논의할 거리.
 - **확인 필요 (사용자에게 질문)**: 촬영할 때 손떨림 보정(Stabilization / Action mode) on/off, AE/AF 잠금 여부 → 보고서 필수 기록 항목
 - **다음 단계**: git 저장소 초기화 → 파이프라인 뼈대 (filters, detect, describe, match, homography) 구현
+
+### [세션 3] 촬영 설정 확인, GitHub 연결, 파이프라인 앞부분 구현
+- **요청**: "손떨림 보정은 켜져 있었고, 초점 잠금은 잘 했다. 깃 저장소 JoonSeoOh/CV_termproject.git 만들어놨다." (이전 질문 "바로 진행할까요?"에 대한 답 → 진행)
+- **촬영 설정 기록 (보고서용)**: iPhone Air, iOS 27.2.1, 1x 메인 렌즈, 4K 30fps, **손떨림 보정 ON**, AE/AF 잠금 ON (iPhone은 길게 누르면 노출과 초점이 같이 잠김)
+  - 판단: 보정 ON은 2.1절 위반이 아님 (안내문은 "기록"만 요구) → 재촬영 안 함. 단, 보정은 프레임마다 crop/warp를 넣어서 순수 회전 homography 가정을 약간 깨뜨릴 수 있음 → 정합 잔차의 원인 후보로 보고서에서 논의.
+- **수행 (git)**:
+  - `gh` CLI 없음. git 전역 설정(JoonSeoOh)과 osxkeychain 자격증명 사용.
+  - 원격 저장소는 **public**이고 비어 있었음 (비로그인 HTTP 200으로 확인).
+  - `.gitignore`: `.venv`, `__pycache__`, `*.pdf`(과제 안내문은 강의 자료라 공개 저장소에서 제외), `*.MOV`(원본 영상은 업로드 여부를 사용자에게 확인 예정) 제외.
+  - `requirements.txt`, `README.md`(초안) 작성 → 첫 커밋 → `origin main`에 push 성공.
+- **수행 (구현)**: `panorama/` 패키지
+  - `filters.py`: 직접 구현한 Gaussian 커널과 separable 컨볼루션(reflect 패딩), Sobel, 중앙차분, max filter(NMS용), 2배 다운/업샘플(좌표 규약: 다운샘플 결과의 (x,y)가 원본의 (2x,2y)), bilinear/nearest 샘플링. cv2는 imread와 cvtColor에만 사용.
+  - `detect.py`: `harris()` (고정 스케일, R=det−k·tr², NMS, 상위 3000개), `build_scale_space()` (σ0=1.6, s=3, 옥타브당 s+3장, 4옥타브), `sift_detect()` (26-이웃 극값 + contrast threshold 0.03). E1b 옵션: `refine`(Taylor 서브픽셀), `edge_r`(edge 제거), `upsample`. 옥타브 좌표 → 원본 좌표 변환은 ×2^o.
+  - `describe.py`: `DescriptorConfig` 플래그로 기준선과 개선을 전환. 기준선 = 36-bin 방향 argmax, 16×16 고정 윈도우(원본 해상도 1px 간격), nearest 샘플링, hard binning, L2 정규화. 개선 플래그: `window`(fixed/octave/scale), `interp`, `gauss_weight`, `trilinear`, `multi_orient`, `clip`, `rootsift`.
+  - `match.py`: `match_ratio()` (chunk 단위 거리행렬, ratio=None이면 ratio test 끔).
+  - `homography.py`: `normalize_points()` (Hartley), `dlt()` (SVD로 최소 특이벡터), `ransac_homography()` (4점 샘플, 공선 퇴화 제거, 인라이어 전체 재적합 옵션, 적응적 반복 옵션, `needed_iterations()`), `project()` (w≤0이면 nan).
+- **결과 1: set1 frame_000 ↔ frame_001, 기준선 기술자, ratio 0.75, RANSAC 1000회, τ=3**
+
+  | 검출기 | 키포인트 | 매칭 | 우리 인라이어 | cv2.findHomography 인라이어 (교차검증) |
+  |---|---|---|---|---|
+  | SIFT | 1262 / 1602 | 182 | 60 (0.33) | 58 |
+  | Harris | 757 / 899 | 160 | 83 (0.52) | 79 |
+
+  - 두 H로 프레임 중심을 옮긴 위치의 차이는 0.1~0.4 px. 겹침 밖으로 외삽되는 모서리는 수십 px 차이가 남 (인라이어가 겹침 영역에만 있으니 예상된 결과).
+  - 소요 시간: SIFT 검출 0.8 s/2장, 기술자 0.2 s, 매칭 0.01 s, RANSAC 1000회 1.2 s.
+  - 관찰: 이 쌍은 겹침이 약 60%인데 기준선의 인라이어 비율이 낮음 (SIFT 0.33) → 기술자 개선 여지.
+- **결과 2: test_pairs.py 예비 실험 (frame_001, ratio 0.75, 정답 / 매칭 수 / precision)**. E1b 방향을 잡기 위한 것이고, 최종 E1b 표는 개선을 하나씩 추가하며 다시 만든다.
+
+  | 설정 | 1.5× 축소 | 2× | 3× | 15° 회전 | 30° | 90° |
+  |---|---|---|---|---|---|---|
+  | Harris + 기준선 | 37/63 59% | 6/32 19% | 0/24 0% | 245/277 88% | 431/448 96% | 574/591 97% |
+  | SIFT + 기준선 | 24/105 23% | 1/71 1% | 0/65 0% | 207/263 79% | 608/671 91% | 991/1021 97% |
+  | SIFT + octave 윈도우 | 89/179 50% | 380/451 84% | 44/186 24% | 242/315 77% | 736/868 85% | 979/1007 97% |
+  | SIFT + 전체 개선(scale 윈도우, interp, gauss, trilinear, multi-orient, clip 0.2) | 749/889 84% | 487/546 89% | 227/276 82% | 1115/1254 89% | 1081/1237 87% | 1135/1157 98% |
+  | 위 + refine + edge(r=10) | 438/461 95% | 284/300 95% | 143/172 83% | 690/703 98% | 644/670 96% | 640/649 99% |
+
+  - 해석 메모:
+    - 기준선은 축소에 완전히 실패함. 기술자가 원본 해상도의 16px 고정 윈도우라서 검출기가 찾은 스케일을 쓰지 않기 때문 → E1b 첫 개선의 동기.
+    - octave 윈도우는 2×(정확히 옥타브 하나)에서만 크게 좋아지고 1.5×와 3×는 약함 → 연속 스케일 윈도우가 필요하다는 근거.
+    - refine+edge는 precision을 올리지만 정답 매칭 수는 줄어듦 → "한쪽은 올리고 다른 쪽은 내리는" trade-off 사례.
+    - 90°는 기준선도 97%. 90° 회전은 픽셀 격자가 그대로 보존되어 nearest 샘플링 오차가 없기 때문으로 추정. 15°가 30°보다 낮은 점은 원인을 확인해야 함.
+- **다음 단계**: 사용자에게 SIFT 강의자료를 요청 ("강의 그대로" 기준선을 정확히 맞추기 위해) → 체이닝, 캔버스, 워핑, 블렌딩 → 첫 파노라마 → 체크포인트 찍는 도구
