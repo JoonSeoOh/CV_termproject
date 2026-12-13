@@ -14,4 +14,4 @@
 | sift | down 1.5x | 5836/3115 | 2442 | 2242 | 0.918 | test_pairs.correct_matches (2 px) |
 | sift | down 2.0x | 5836/1849 | 1496 | 1362 | 0.910 | test_pairs.correct_matches (2 px) |
 | sift | down 3.0x | 5836/1005 | 828 | 723 | 0.873 | test_pairs.correct_matches (2 px) |
-(e1a took 22.4 s)
+(e1a took 22.8 s)

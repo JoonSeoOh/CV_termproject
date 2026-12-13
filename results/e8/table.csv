@@ -1,5 +1,5 @@
 reference,ref_index,canvas_w,canvas_h,canvas_Mpx,valid,frames_beyond_infinity,stretch_f0,stretch_f1,stretch_f2,stretch_f3,max_stretch
-first,0,8655,4579,39.6312,False,[3],1.0,1.6572,21.113,inf,inf
-middle,1,5117,2029,10.3824,True,[],1.6914,1.0,1.5372,4.6181,4.6181
-frame 2,2,8534,4095,34.9467,True,[],17.0442,1.5483,1.0,1.2177,17.0442
-frame 3,3,10811,4202,45.4278,False,[0],inf,4.9281,1.2627,1.0,inf
+first,0,9297,4401,40.9161,False,[3],1.0,1.6153,18.9812,inf,inf
+middle,1,5333,2187,11.6633,True,[],1.6058,1.0,1.5822,5.2498,5.2498
+frame 2,2,8293,4099,33.993,True,[],17.1338,1.6061,1.0,1.2297,17.1338
+frame 3,3,11114,3651,40.5772,False,[0],inf,6.2261,1.301,1.0,inf

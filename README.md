@@ -18,12 +18,12 @@ python tools/mark_checkpoints.py e7     # check points between src frames 300 an
 | `--exp e1b` | SIFT descriptor improvements, one at a time, and ablation | `results/e1b/` |
 | `--exp e2` | ratio test off / 0.6 / 0.75 / 0.9 | `results/e2/` |
 | `--exp e3` | 4-point model vs refit, with/without normalization (check points) | `results/e3/` |
-| `--exp e4` | RANSAC iterations x threshold, 10 runs | `results/e4/` |
+| `--exp e4` | RANSAC iterations x threshold, 10 runs; finer tau sweep on check points that picks the final tau=8 (`tau_sweep.csv`) | `results/e4/` |
 | `--exp e5` | forward vs inverse, nearest vs bilinear: holes | `results/e5/` |
 | `--exp e6` | blending band widths: seam and ghosting | `results/e6/` |
 | `--exp e7` | frame interval 5/15/30/60: inliers, accumulated error | `results/e7/` |
 | `--exp e8` | reference frame: area stretch, canvas size | `results/e8/` |
-| `--exp e9` | parallax (Set 2) | `results/e9/` |
+| `--exp e9` | parallax (Set 2 vs Set 1), at tau 3 and the final tau | `results/e9/` |
 
 All random choices use fixed seeds, so every number in the report is reproduced by these commands.
 

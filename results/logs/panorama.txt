@@ -1,0 +1,5 @@
+
+===== panorama =====
+set1 {'valid': True, 'frames_beyond_infinity': [], 'clipped': False, 'width': 5333, 'height': 2187} [('0-1', 1337, 1226), ('1-2', 1485, 1345), ('2-3', 1059, 929)]
+set2 {'valid': True, 'frames_beyond_infinity': [], 'clipped': False, 'width': 1815, 'height': 865} [('0-1', 653, 385), ('1-2', 754, 417)]
+(panorama took 19.4 s)

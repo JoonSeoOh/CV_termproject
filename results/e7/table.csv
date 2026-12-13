@@ -1,5 +1,5 @@
-interval,pairs_chained,inliers_per_pair_mean,inliers_per_pair_min,inlier_ratio_mean,corner_dev_vs_direct_px
-5,24,3111.5,2392,0.9482,58.8675
-15,8,2478.0,1822,0.9236,60.9541
-30,4,1966.0,1376,0.861,54.7577
-60,2,1165.0,898,0.7139,69.8486
+interval,pairs_chained,inliers_per_pair_mean,inliers_per_pair_min,inlier_ratio_mean,corner_dev_vs_direct_px,checkpoint_err_last_px,far_err_last_px,near_err_last_px,direct_H_far_err_px,direct_H_near_err_px
+5,24,3195.6667,2487,0.9748,53.0338,4.803,4.2459,5.6386,3.787,10.8311
+15,8,2583.125,1953,0.9653,58.2364,4.7489,3.6858,6.3435,3.787,10.8311
+30,4,2183.0,1618,0.9602,55.0834,4.6949,3.4359,6.5834,3.787,10.8311
+60,2,1517.0,1141,0.9256,63.0862,4.4191,2.7023,6.9943,3.787,10.8311

@@ -302,8 +302,9 @@ def e1b(ratio=0.75):
 
 # ───────────────────────── E2 ─────────────────────────
 
-def e2(ratios=(None, 0.6, 0.75, 0.9), n_iter=20000, tau=3.0, seeds=10):
+def e2(ratios=(None, 0.6, 0.75, 0.9), n_iter=20000, tau=None, seeds=10):
     """Ratio test: matches, inlier ratio, RANSAC iterations needed (theory and measured)."""
+    tau = Config().tau if tau is None else tau
     d = outdir("e2")
     paths, colors, grays = load_frames(SET1)
     cfg = Config()
@@ -355,8 +356,9 @@ def e2(ratios=(None, 0.6, 0.75, 0.9), n_iter=20000, tau=3.0, seeds=10):
 
 # ───────────────────────── E3 ─────────────────────────
 
-def e3(seeds=10, n_iter=2000, tau=3.0):
+def e3(seeds=10, n_iter=2000, tau=None):
     """4-point model vs refit on all inliers, with and without normalization: check-point error."""
+    tau = Config().tau if tau is None else tau
     d = outdir("e3")
     cps = load_checkpoints("set1")
     if not cps:
@@ -441,19 +443,24 @@ def e4(iters=(20, 100, 500), taus=(1.0, 3.0, 10.0), runs=10):
         p, q = ka.xy[m[:, 0]], kb.xy[m[:, 1]]
         for n in iters:
             for t in taus:
-                inl, inl3, err = [], [], []
+                inl, inl3, err, far, near = [], [], [], [], []
                 for s in range(runs):
                     H, mask, info = ransac_homography(p, q, n, t, refit=True, rng=np.random.default_rng(100 + s))
                     inl.append(int(mask.sum()))
                     inl3.append(int((transfer_error(H, p, q) < 3.0).sum()))
                     if cps and f"{i}-{i + 1}" in cps:
-                        err.append(reproj_error(H, cps[f"{i}-{i + 1}"]))
+                        cp = cps[f"{i}-{i + 1}"]
+                        err.append(reproj_error(H, cp))
+                        far.append(reproj_error(H, cp[:3]))
+                        near.append(reproj_error(H, cp[3:]))
                 r = {"pair": f"{i}-{i + 1}", "iterations": n, "tau": t, "matches": len(m),
                      "inliers_mean": float(np.mean(inl)), "inliers_var": float(np.var(inl)),
                      "inliers_at_3px_mean": float(np.mean(inl3)), "inliers_at_3px_var": float(np.var(inl3))}
                 if err:
                     r["checkpoint_err_mean"] = float(np.mean(err))
                     r["checkpoint_err_std"] = float(np.std(err))
+                    r["far_err_mean"] = float(np.mean(far))
+                    r["near_err_mean"] = float(np.mean(near))
                 rows.append(r)
     save_table(d, rows)
     fig, ax = plt.subplots(1, 2, figsize=(10, 4))
@@ -466,7 +473,46 @@ def e4(iters=(20, 100, 500), taus=(1.0, 3.0, 10.0), runs=10):
         a.set_title(title + " (mean of pairs)")
         fig.colorbar(im, ax=a)
     fig.tight_layout(); fig.savefig(os.path.join(d, "e4.png"), dpi=150); plt.close(fig)
+    if cps:
+        _e4_tau_sweep(d, feats, cps, cfg)
     return rows
+
+
+TAU_SWEEP = (2.0, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 15.0)
+
+
+def _e4_tau_sweep(d, feats, cps, cfg, taus=TAU_SWEEP, n_iter=2000, seeds=5):
+    """Finer tau sweep scored on the check points, split far (#1-3) / near (#4-5).
+    This is what chose the final tau (pipeline.Config.tau)."""
+    rows = []
+    for t in taus:
+        r = {"tau": t}
+        far_all, near_all, inl_all = [], [], []
+        for i in range(len(feats) - 1):
+            (ka, da), (kb, db) = feats[i], feats[i + 1]
+            m = match(da, db, cfg)
+            p, q = ka.xy[m[:, 0]], kb.xy[m[:, 1]]
+            cp = cps[f"{i}-{i + 1}"]
+            far, near, inl, low = [], [], [], []
+            for s in range(seeds):
+                H, mask, _ = ransac_homography(p, q, n_iter, t, rng=np.random.default_rng(s))
+                far.append(reproj_error(H, cp[:3])); near.append(reproj_error(H, cp[3:]))
+                inl.append(int(mask.sum())); low.append(float(np.mean(p[mask, 1] > 450)))
+            r[f"{i}-{i + 1}_far"] = float(np.mean(far)); r[f"{i}-{i + 1}_near"] = float(np.mean(near))
+            r[f"{i}-{i + 1}_inlier_frac_y>450"] = float(np.mean(low))
+            far_all.append(np.mean(far)); near_all.append(np.mean(near)); inl_all.append(np.mean(inl))
+        r["far_mean"] = float(np.mean(far_all)); r["near_mean"] = float(np.mean(near_all))
+        r["all5_mean"] = float((3 * r["far_mean"] + 2 * r["near_mean"]) / 5)
+        r["inliers_mean"] = float(np.mean(inl_all))
+        rows.append(r)
+    save_table(d, rows, "tau_sweep")
+    fig, ax = plt.subplots(figsize=(6, 3.8))
+    for key, lab in (("far_mean", "far (#1-3)"), ("near_mean", "near (#4-5)"), ("all5_mean", "all 5")):
+        ax.plot(taus, [r[key] for r in rows], "o-", label=lab)
+    ax.axvline(cfg.tau, color="gray", ls="--", lw=1, label=f"chosen tau={cfg.tau:g}")
+    ax.set_xlabel("RANSAC tau [px]"); ax.set_ylabel("check-point error [px]"); ax.set_xscale("log")
+    ax.set_xticks(taus, [f"{t:g}" for t in taus]); ax.legend(); ax.set_title("tau sweep, Set 1 (3 pairs x 5 seeds)")
+    fig.tight_layout(); fig.savefig(os.path.join(d, "e4_tau_sweep.png"), dpi=150); plt.close(fig)
 
 
 # ───────────────────────── E5 ─────────────────────────
@@ -620,6 +666,10 @@ def e7(intervals=(5, 15, 30, 60)):
              "corner_dev_vs_direct_px": float(np.mean(np.linalg.norm(project(H_last_to_ref, c) - project(direct, c), axis=1)))}
         if cps and "300-180" in cps:
             r["checkpoint_err_last_px"] = reproj_error(H_last_to_ref, cps["300-180"])
+            r["far_err_last_px"] = reproj_error(H_last_to_ref, cps["300-180"][:3])
+            r["near_err_last_px"] = reproj_error(H_last_to_ref, cps["300-180"][3:])
+            r["direct_H_far_err_px"] = reproj_error(direct, cps["300-180"][:3])
+            r["direct_H_near_err_px"] = reproj_error(direct, cps["300-180"][3:])
         rows.append(r)
     save_table(d, rows)
     fig, ax = plt.subplots(1, 2, figsize=(10, 3.8))
@@ -676,33 +726,37 @@ def e8():
 
 # ───────────────────────── E9 ─────────────────────────
 
-def e9():
-    """Parallax: the same pipeline on Set 2. Where and how it breaks."""
+def e9(taus=(3.0, None)):
+    """Parallax: the same pipeline on Set 2. Where and how it breaks.
+    Run at tau 3 and at the final tau: at 3 px Set 1 also seemed to have a second layer (see E4 tau sweep)."""
     d = outdir("e9")
     cfg = Config()
     rows = []
     for set_name, folder in (("set1", SET1), ("set2", SET2)):
         paths, colors, grays = load_frames(folder)
         feats = [features(g, cfg) for g in grays]
-        for i in range(len(grays) - 1):
+        for i, tau in [(i, t if t is not None else cfg.tau) for t in taus for i in range(len(grays) - 1)]:
             (ka, da), (kb, db) = feats[i], feats[i + 1]
             m = match(da, db, cfg)
             p, q = ka.xy[m[:, 0]], kb.xy[m[:, 1]]
-            H1, in1, info = ransac_homography(p, q, 5000, 3.0)
+            H1, in1, info = ransac_homography(p, q, 5000, tau)
             # second dominant plane: RANSAC again on the matches the first H rejected
             rest = ~in1
-            H2, in2r, info2 = ransac_homography(p[rest], q[rest], 5000, 3.0, rng=np.random.default_rng(1))
+            H2, in2r, info2 = ransac_homography(p[rest], q[rest], 5000, tau, rng=np.random.default_rng(1))
             in2 = np.zeros(len(p), bool)
             if H2 is not None:
                 in2[np.nonzero(rest)[0]] = in2r
             err = transfer_error(H1, p, q)
-            r = {"set": set_name, "pair": f"{i}-{i + 1}", "matches": len(m), "inliers_H1": int(in1.sum()),
-                 "inlier_ratio_H1": float(in1.mean()), "inliers_H2_of_rest": int(in2.sum()),
+            hgt = grays[i].shape[0]
+            r = {"set": set_name, "tau": tau, "pair": f"{i}-{i + 1}", "matches": len(m), "inliers_H1": int(in1.sum()),
+                 "inlier_ratio_H1": float(in1.mean()),
+                 "H1_inliers_in_bottom_third": float(np.mean(p[in1, 1] > 2 * hgt / 3)),
+                 "matches_in_bottom_third": float(np.mean(p[:, 1] > 2 * hgt / 3)), "inliers_H2_of_rest": int(in2.sum()),
                  "median_residual_all_px": float(np.median(err[np.isfinite(err)])),
                  "H1_H2_disagreement_px": float(np.mean(np.linalg.norm(
                      project(H1, p[in2]) - project(H2, p[in2]), axis=1))) if in2.sum() >= 4 else None}
             rows.append(r)
-            if set_name == "set2":
+            if set_name == "set2" and tau == cfg.tau:
                 vis = colors[i].copy()
                 for k in range(len(p)):
                     col = (0, 200, 0) if in1[k] else ((255, 128, 0) if in2[k] else (0, 0, 255))

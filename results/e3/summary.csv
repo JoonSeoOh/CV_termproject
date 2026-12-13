@@ -1,0 +1,5 @@
+model,normalized,mean_error_px,mean_std_px,far_error_px,near_error_px
+4-point,False,3.5364,0.3957,3.7343,3.2394
+4-point,True,3.5364,0.3957,3.7343,3.2394
+refit,False,3.1037,0.0644,3.4217,2.6266
+refit,True,3.0747,0.0628,3.3868,2.6065

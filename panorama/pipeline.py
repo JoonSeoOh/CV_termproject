@@ -26,7 +26,7 @@ class Config:
     desc: DescriptorConfig = field(default_factory=lambda: FINAL_DESC)
     ratio: float = 0.75               # None = ratio test off
     ransac_iter: int = 2000
-    tau: float = 3.0
+    tau: float = 8.0          # chosen by the E4 tau sweep on check points (3 px fits only the top band)
     refit: bool = True
     normalize: bool = True
     ref: str = "middle"               # "middle" | "first" | int

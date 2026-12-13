@@ -1,10 +1,9 @@
 
 ===== e7 =====
-| interval | pairs_chained | inliers_per_pair_mean | inliers_per_pair_min | inlier_ratio_mean | corner_dev_vs_direct_px |
-|---|---|---|---|---|---|
-| 5 | 24 | 3111.500 | 2392 | 0.948 | 58.868 |
-| 15 | 8 | 2478.000 | 1822 | 0.924 | 60.954 |
-| 30 | 4 | 1966.000 | 1376 | 0.861 | 54.758 |
-| 60 | 2 | 1165.000 | 898 | 0.714 | 69.849 |
-E7: check-point error needs data/checkpoints_e7.json (python tools/mark_checkpoints.py e7)
-(e7 took 117.2 s)
+| interval | pairs_chained | inliers_per_pair_mean | inliers_per_pair_min | inlier_ratio_mean | corner_dev_vs_direct_px | checkpoint_err_last_px | far_err_last_px | near_err_last_px | direct_H_far_err_px | direct_H_near_err_px |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 5 | 24 | 3195.667 | 2487 | 0.975 | 53.034 | 4.803 | 4.246 | 5.639 | 3.787 | 10.831 |
+| 15 | 8 | 2583.125 | 1953 | 0.965 | 58.236 | 4.749 | 3.686 | 6.344 | 3.787 | 10.831 |
+| 30 | 4 | 2183.000 | 1618 | 0.960 | 55.083 | 4.695 | 3.436 | 6.583 | 3.787 | 10.831 |
+| 60 | 2 | 1517.000 | 1141 | 0.926 | 63.086 | 4.419 | 2.702 | 6.994 | 3.787 | 10.831 |
+(e7 took 108.6 s)
