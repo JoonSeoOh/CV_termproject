@@ -372,17 +372,25 @@ def e3(seeds=10, n_iter=2000, tau=3.0):
         m = match(da, db, cfg)
         p, q = ka.xy[m[:, 0]], kb.xy[m[:, 1]]
         for norm in (False, True):
-            errs = {"4-point": [], "refit": []}
+            # CHECKPOINT_GUIDE.md: points 1-3 are on the far background, points 4-5 on near objects
+            far, near = cp[:3], cp[3:]
+            errs = {m: {"all": [], "far": [], "near": []} for m in ("4-point", "refit")}
             for s in range(seeds):
                 H, inl, info = ransac_homography(p, q, n_iter, tau, refit=True, normalize=norm,
                                                  rng=np.random.default_rng(s))
-                errs["4-point"].append(reproj_error(info["H_sample_model"], cp))
-                errs["refit"].append(reproj_error(H, cp))
+                for model, Hm in (("4-point", info["H_sample_model"]), ("refit", H)):
+                    errs[model]["all"].append(reproj_error(Hm, cp))
+                    errs[model]["far"].append(reproj_error(Hm, far))
+                    if len(near):
+                        errs[model]["near"].append(reproj_error(Hm, near))
                 if s == 0:
                     examples[(key, norm)] = (info["H_sample_model"], H)
             for model in ("4-point", "refit"):
+                e = errs[model]
                 rows.append({"pair": key, "model": model, "normalized": norm,
-                             "error_mean_px": float(np.mean(errs[model])), "error_std_px": float(np.std(errs[model])),
+                             "error_mean_px": float(np.mean(e["all"])), "error_std_px": float(np.std(e["all"])),
+                             "far_error_px": float(np.mean(e["far"])),
+                             "near_error_px": float(np.mean(e["near"])) if e["near"] else None,
                              "n_points": len(cp)})
     save_table(d, rows)
     summ = []
@@ -391,7 +399,10 @@ def e3(seeds=10, n_iter=2000, tau=3.0):
             rs = [r for r in rows if r["model"] == model and r["normalized"] == norm]
             summ.append({"model": model, "normalized": norm,
                          "mean_error_px": float(np.mean([r["error_mean_px"] for r in rs])),
-                         "mean_std_px": float(np.mean([r["error_std_px"] for r in rs]))})
+                         "mean_std_px": float(np.mean([r["error_std_px"] for r in rs])),
+                         "far_error_px": float(np.mean([r["far_error_px"] for r in rs])),
+                         "near_error_px": float(np.mean([r["near_error_px"] for r in rs if r["near_error_px"] is not None]))
+                         if any(r["near_error_px"] is not None for r in rs) else None})
     save_table(d, summ, "summary")
     fig, ax = plt.subplots(figsize=(6, 4))
     lab = [f"{s['model']}\n{'norm' if s['normalized'] else 'raw'}" for s in summ]
