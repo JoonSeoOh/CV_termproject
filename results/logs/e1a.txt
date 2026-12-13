@@ -1,17 +1,17 @@
 
 ===== e1a =====
-| detector | pair | keypoints | matches | correct | precision | note |
-|---|---|---|---|---|---|---|
-| harris | adjacent 0-1 | 1023/1254 | 361 | 200 | 0.554 | correct = RANSAC inliers |
-| harris | adjacent 1-2 | 1254/990 | 351 | 241 | 0.687 | correct = RANSAC inliers |
-| harris | adjacent 2-3 | 990/648 | 289 | 169 | 0.585 | correct = RANSAC inliers |
-| sift | adjacent 0-1 | 4502/5836 | 1337 | 737 | 0.551 | correct = RANSAC inliers |
-| sift | adjacent 1-2 | 5836/4883 | 1485 | 842 | 0.567 | correct = RANSAC inliers |
-| sift | adjacent 2-3 | 4883/3516 | 1059 | 594 | 0.561 | correct = RANSAC inliers |
-| harris | down 1.5x | 1254/719 | 90 | 55 | 0.611 | test_pairs.correct_matches (2 px) |
-| harris | down 2.0x | 1254/489 | 42 | 5 | 0.119 | test_pairs.correct_matches (2 px) |
-| harris | down 3.0x | 1254/245 | 49 | 1 | 0.020 | test_pairs.correct_matches (2 px) |
-| sift | down 1.5x | 5836/3115 | 2442 | 2242 | 0.918 | test_pairs.correct_matches (2 px) |
-| sift | down 2.0x | 5836/1849 | 1496 | 1362 | 0.910 | test_pairs.correct_matches (2 px) |
-| sift | down 3.0x | 5836/1005 | 828 | 723 | 0.873 | test_pairs.correct_matches (2 px) |
-(e1a took 22.8 s)
+| detector | pair | keypoints | matches | correct | precision | own_ransac_inliers | note |
+|---|---|---|---|---|---|---|---|
+| harris | adjacent 0-1 | 1023/1254 | 361 | 337 | 0.934 | 337 | correct = within 8 px of the reference H (final pipeline) |
+| harris | adjacent 1-2 | 1254/990 | 351 | 317 | 0.903 | 318 | correct = within 8 px of the reference H (final pipeline) |
+| harris | adjacent 2-3 | 990/648 | 289 | 254 | 0.879 | 251 | correct = within 8 px of the reference H (final pipeline) |
+| sift | adjacent 0-1 | 4502/5836 | 1337 | 1226 | 0.917 | 1226 | correct = within 8 px of the reference H (final pipeline) |
+| sift | adjacent 1-2 | 5836/4883 | 1485 | 1345 | 0.906 | 1345 | correct = within 8 px of the reference H (final pipeline) |
+| sift | adjacent 2-3 | 4883/3516 | 1059 | 929 | 0.877 | 929 | correct = within 8 px of the reference H (final pipeline) |
+| harris | down 1.5x | 1254/719 | 90 | 55 | 0.611 |  | test_pairs.correct_matches (2 px) |
+| harris | down 2.0x | 1254/489 | 42 | 5 | 0.119 |  | test_pairs.correct_matches (2 px) |
+| harris | down 3.0x | 1254/245 | 49 | 1 | 0.020 |  | test_pairs.correct_matches (2 px) |
+| sift | down 1.5x | 5836/3115 | 2442 | 2242 | 0.918 |  | test_pairs.correct_matches (2 px) |
+| sift | down 2.0x | 5836/1849 | 1496 | 1362 | 0.910 |  | test_pairs.correct_matches (2 px) |
+| sift | down 3.0x | 5836/1005 | 828 | 723 | 0.873 |  | test_pairs.correct_matches (2 px) |
+(e1a took 42.1 s)

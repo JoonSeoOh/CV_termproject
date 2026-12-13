@@ -137,16 +137,23 @@ def e1a(ratio=0.75):
     d = outdir("e1a")
     paths, colors, grays = load_frames(SET1)
     rows = []
-    # adjacent frames: no ground truth, so the RANSAC inliers (tau 3 px, 2000 iterations) are reported
+    # adjacent frames: no exact ground truth. One reference homography per pair, the same for both
+    # detectors (the final pipeline's H), and a match is correct if it agrees with it within tau.
+    # The detector's own RANSAC inliers are reported too, but they let each detector grade itself.
+    cfg = Config()
+    H_ref, _, _ = pairwise(grays, cfg)
     for det in ("harris", "sift"):
         feats = [_feat(g, det, FINAL_DESC, upsample=(det == "sift")) for g in grays]
         for i in range(len(grays) - 1):
             (ka, da), (kb, db) = feats[i], feats[i + 1]
             m, _ = match_ratio(da, db, ratio)
-            H, inl, info = ransac_homography(ka.xy[m[:, 0]], kb.xy[m[:, 1]], 2000, 3.0)
+            p, q = ka.xy[m[:, 0]], kb.xy[m[:, 1]]
+            H, inl, info = ransac_homography(p, q, cfg.ransac_iter, cfg.tau)
+            ok = transfer_error(H_ref[i], p, q) < cfg.tau
             rows.append({"detector": det, "pair": f"adjacent {i}-{i + 1}", "keypoints": f"{len(ka)}/{len(kb)}",
-                         "matches": len(m), "correct": int(inl.sum()), "precision": float(inl.mean()),
-                         "note": "correct = RANSAC inliers"})
+                         "matches": len(m), "correct": int(ok.sum()), "precision": float(ok.mean()),
+                         "own_ransac_inliers": int(inl.sum()),
+                         "note": f"correct = within {cfg.tau:g} px of the reference H (final pipeline)"})
     # downscaled copies of the middle frame: ground truth from test_pairs.py
     u8 = (grays[1] * 255).round().astype(np.uint8)
     downs, _ = _test_pairs(u8)
