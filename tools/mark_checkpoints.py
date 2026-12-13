@@ -12,10 +12,14 @@ How to mark one point
   3. Do the same for the same physical point in the RIGHT image.
   Repeat for 5 points spread over the overlapping region (corners of windows, sign letters, ...).
 
-Keys (in the big window)
-  u : undo the last click        n : save this pair and go to the next one
-  r : restart this pair          q : save and quit
-Points are saved after every completed pair; running again resumes and skips finished pairs.
+When the 5th point of a pair is marked, the pair is saved and the next pair opens by itself.
+Every completed point is saved at once, so closing the tool (even Ctrl+C) loses nothing; running
+it again resumes where you stopped.
+
+Keys go to the IMAGE window, not the terminal (click the window's title bar first, not the image):
+  u : undo the last click        r : restart this pair
+  n : save and go to the next pair now (fewer than 5 points)        q : save and quit
+Redo a pair:  python tools/mark_checkpoints.py set1 --redo 0-1
 Coordinates are in pixels of the extracted frames (pixel centres at integers), as the handout asks.
 """
 import json
@@ -46,12 +50,15 @@ def jobs(mode):
 
 
 class Marker:
-    def __init__(self, key, pa, pb):
+    def __init__(self, key, pa, pb, init=(), on_change=None):
         self.key = key
+        self.on_change = on_change
         self.A, self.B = cv2.imread(pa), cv2.imread(pb)
         self.h, self.w = self.A.shape[:2]
         self.s = VIEW_W / (2 * self.w)
         self.pts = []                 # flat list of (side, x, y) in source pixels
+        for x, y, xp, yp in init:     # resume a partly marked pair
+            self.pts += [(0, x, y), (1, xp, yp)]
         self.pending = None           # (side, rough x, rough y) waiting for the zoom click
 
     def side_xy(self, vx, vy):
@@ -67,7 +74,8 @@ class Marker:
             cv2.putText(canvas, str(k // 2 + 1), (px[0] + 8, px[1] - 8), cv2.FONT_HERSHEY_SIMPLEX, 0.9, col, 2)
         view = cv2.resize(canvas, (VIEW_W, int(self.h * self.s)), interpolation=cv2.INTER_AREA)
         nxt = "LEFT" if len(self.pts) % 2 == 0 else "RIGHT"
-        msg = f"pair {self.key}  points {len(self.pts) // 2}  next: {nxt}   [u]ndo [r]estart [n]ext [q]uit"
+        msg = (f"pair {self.key}  points {len(self.pts) // 2}/5  next: {nxt}   "
+               f"keys (click title bar first): u=undo r=restart n=next q=quit")
         cv2.putText(view, msg, (10, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 255), 2)
         cv2.imshow("checkpoints", view)
 
@@ -103,6 +111,8 @@ class Marker:
         self.pending = None
         cv2.destroyWindow("zoom (click the exact spot)")
         self.draw()
+        if len(self.pts) % 2 == 0 and self.on_change:
+            self.on_change(self)
 
     def result(self):
         p = self.pts[: len(self.pts) // 2 * 2]
@@ -110,32 +120,52 @@ class Marker:
 
 
 def main():
-    mode = sys.argv[1] if len(sys.argv) > 1 else ""
+    args = [a for a in sys.argv[1:]]
+    redo = None
+    if "--redo" in args:
+        k = args.index("--redo")
+        redo = args[k + 1]
+        del args[k:k + 2]
+    mode = args[0] if args else ""
     pairs, out = jobs(mode)
     data = json.load(open(out)) if os.path.exists(out) else {}
+    if redo:
+        data.pop(redo, None)
+        json.dump(data, open(out, "w"), indent=1)
+        print(f"cleared {redo}")
+
+    def save(m):
+        res = m.result()
+        if res:
+            data[m.key] = res
+        else:
+            data.pop(m.key, None)
+        json.dump(data, open(out, "w"), indent=1)
+
     cv2.namedWindow("checkpoints", cv2.WINDOW_AUTOSIZE)
     for key, pa, pb in pairs:
         if len(data.get(key, [])) >= 5:
-            print(f"{key}: already has {len(data[key])} points, skipped")
+            print(f"{key}: already has {len(data[key])} points, skipped (use --redo {key} to mark again)")
             continue
-        m = Marker(key, pa, pb)
+        m = Marker(key, pa, pb, init=data.get(key, []), on_change=save)
         cv2.setMouseCallback("checkpoints", m.on_view)
         m.draw()
-        print(f"pair {key}: {os.path.basename(pa)} (left) -> {os.path.basename(pb)} (right)")
+        print(f"pair {key}: {os.path.basename(pa)} (left) -> {os.path.basename(pb)} (right)"
+              + (f", resuming with {len(m.pts) // 2} points" if m.pts else ""))
         while True:
             k = cv2.waitKey(30) & 0xFF
+            if len(m.pts) >= 10 and m.pending is None:          # 5 complete points: next pair
+                save(m)
+                print(f"  saved 5 points for {key} -> {out}")
+                break
             if k == ord("u") and m.pts:
-                m.pts.pop(); m.draw()
+                m.pts.pop(); m.draw(); save(m)
             elif k == ord("r"):
-                m.pts = []; m.draw()
+                m.pts = []; m.draw(); save(m)
             elif k in (ord("n"), ord("q")):
-                res = m.result()
-                if res:
-                    data[key] = res
-                    json.dump(data, open(out, "w"), indent=1)
-                    print(f"  saved {len(res)} points for {key} -> {out}")
-                if len(res) < 5:
-                    print("  note: the handout asks for 5 points per pair")
+                save(m)
+                n = len(m.pts) // 2
+                print(f"  saved {n} points for {key} -> {out}" + ("  (the handout asks for 5)" if n < 5 else ""))
                 if k == ord("q"):
                     cv2.destroyAllWindows()
                     return
