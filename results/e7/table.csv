@@ -1,0 +1,5 @@
+interval,pairs_chained,inliers_per_pair_mean,inliers_per_pair_min,inlier_ratio_mean,corner_dev_vs_direct_px
+5,24,3111.5,2392,0.9482,58.8675
+15,8,2478.0,1822,0.9236,60.9541
+30,4,1966.0,1376,0.861,54.7577
+60,2,1165.0,898,0.7139,69.8486

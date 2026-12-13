@@ -13,7 +13,7 @@ from .homography import ransac_homography
 from .warp import chain_homographies, compute_canvas, warp_inverse, warp_forward
 from .blend import blend_all
 
-# Final descriptor chosen from E1b (lecture baseline + the improvements that helped)
+# Final descriptor chosen by E1b (lecture baseline + the improvements kept by its acceptance rule)
 FINAL_DESC = DescriptorConfig(window="scale", orient_lowe=True, trilinear=True, multi_orient=True)
 
 
@@ -22,6 +22,7 @@ class Config:
     detector: str = "sift"            # "sift" | "harris"
     sift_refine: bool = False
     sift_edge_r: float = None
+    sift_upsample: bool = True        # E1b: doubling the input was kept (results/e1b/final_config.json)
     desc: DescriptorConfig = field(default_factory=lambda: FINAL_DESC)
     ratio: float = 0.75               # None = ratio test off
     ransac_iter: int = 2000
@@ -46,7 +47,7 @@ def list_frames(folder):
 def detect(gray, cfg):
     if cfg.detector == "harris":
         return harris(gray), None
-    return sift_detect(gray, refine=cfg.sift_refine, edge_r=cfg.sift_edge_r)
+    return sift_detect(gray, refine=cfg.sift_refine, edge_r=cfg.sift_edge_r, upsample=cfg.sift_upsample)
 
 
 # ── step 2: description ──

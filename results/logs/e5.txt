@@ -1,0 +1,25 @@
+
+===== e5 =====
+| warp | interp | frame | is_ref | area_stretch | footprint_px | holes | hole_pct | time_s |
+|---|---|---|---|---|---|---|---|---|
+| forward | nearest | 0 | False | 1.691 | 1558781 | 697109 | 44.721 |  |
+| forward | nearest | 1 | True | 1.000 | 921600 | 0 | 0.000 |  |
+| forward | nearest | 2 | False | 1.537 | 1416661 | 549939 | 38.819 |  |
+| forward | nearest | 3 | False | 4.618 | 4256005 | 3362769 | 79.012 |  |
+| forward | nearest | all |  |  |  | 4609817 | 56.541 | 1.271 |
+| forward | bilinear | 0 | False | 1.691 | 1558781 | 60268 | 3.866 |  |
+| forward | bilinear | 1 | True | 1.000 | 921600 | 0 | 0.000 |  |
+| forward | bilinear | 2 | False | 1.537 | 1416661 | 11741 | 0.829 |  |
+| forward | bilinear | 3 | False | 4.618 | 4256005 | 2035759 | 47.833 |  |
+| forward | bilinear | all |  |  |  | 2107768 | 25.853 | 1.810 |
+| inverse | nearest | 0 | False | 1.691 | 1558781 | 0 | 0.000 |  |
+| inverse | nearest | 1 | True | 1.000 | 921600 | 0 | 0.000 |  |
+| inverse | nearest | 2 | False | 1.537 | 1416661 | 0 | 0.000 |  |
+| inverse | nearest | 3 | False | 4.618 | 4256005 | 0 | 0.000 |  |
+| inverse | nearest | all |  |  |  | 0 | 0.000 | 1.428 |
+| inverse | bilinear | 0 | False | 1.691 | 1558781 | 0 | 0.000 |  |
+| inverse | bilinear | 1 | True | 1.000 | 921600 | 0 | 0.000 |  |
+| inverse | bilinear | 2 | False | 1.537 | 1416661 | 0 | 0.000 |  |
+| inverse | bilinear | 3 | False | 4.618 | 4256005 | 0 | 0.000 |  |
+| inverse | bilinear | all |  |  |  | 0 | 0.000 | 2.707 |
+(e5 took 16.4 s)

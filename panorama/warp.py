@@ -129,30 +129,39 @@ def warp_forward(img, H, size, interp="nearest"):
     vals = img.reshape(-1, C).astype(np.float64)
     good = wd > 0
     dst, vals = dst[good], vals[good]
-    acc = np.zeros((Hh * W, C))
-    wsum = np.zeros(Hh * W)
+    # accumulate only inside the bounding box of the warped frame (memory)
+    bx0 = int(max(np.floor(dst[:, 0].min()), 0)); bx1 = int(min(np.ceil(dst[:, 0].max()) + 2, W))
+    by0 = int(max(np.floor(dst[:, 1].min()), 0)); by1 = int(min(np.ceil(dst[:, 1].max()) + 2, Hh))
+    bw, bh = max(bx1 - bx0, 0), max(by1 - by0, 0)
+    acc = np.zeros((bh * bw, C))
+    wsum = np.zeros(bh * bw)
+    dx_, dy_ = dst[:, 0] - bx0, dst[:, 1] - by0
     if interp == "nearest":
-        xi, yi = np.rint(dst[:, 0]).astype(np.int64), np.rint(dst[:, 1]).astype(np.int64)
-        ok = (xi >= 0) & (xi < W) & (yi >= 0) & (yi < Hh)
-        lin = yi[ok] * W + xi[ok]
+        xi, yi = np.rint(dx_).astype(np.int64), np.rint(dy_).astype(np.int64)
+        ok = (xi >= 0) & (xi < bw) & (yi >= 0) & (yi < bh)
+        lin = yi[ok] * bw + xi[ok]
         for c in range(C):
-            np.add.at(acc[:, c], lin, vals[ok, c])
-        np.add.at(wsum, lin, 1.0)
+            acc[:, c] = np.bincount(lin, vals[ok, c], bh * bw)
+        wsum = np.bincount(lin, None, bh * bw).astype(np.float64)
     else:
-        x0, y0 = np.floor(dst[:, 0]).astype(np.int64), np.floor(dst[:, 1]).astype(np.int64)
-        fx, fy = dst[:, 0] - x0, dst[:, 1] - y0
-        for dx, dy, wt in ((0, 0, (1 - fx) * (1 - fy)), (1, 0, fx * (1 - fy)),
-                           (0, 1, (1 - fx) * fy), (1, 1, fx * fy)):
-            xi, yi = x0 + dx, y0 + dy
-            ok = (xi >= 0) & (xi < W) & (yi >= 0) & (yi < Hh) & (wt > 1e-6)
-            lin = yi[ok] * W + xi[ok]
+        x0, y0 = np.floor(dx_).astype(np.int64), np.floor(dy_).astype(np.int64)
+        fx, fy = dx_ - x0, dy_ - y0
+        for ddx, ddy, wt in ((0, 0, (1 - fx) * (1 - fy)), (1, 0, fx * (1 - fy)),
+                             (0, 1, (1 - fx) * fy), (1, 1, fx * fy)):
+            xi, yi = x0 + ddx, y0 + ddy
+            ok = (xi >= 0) & (xi < bw) & (yi >= 0) & (yi < bh) & (wt > 1e-6)
+            lin = yi[ok] * bw + xi[ok]
             for c in range(C):
-                np.add.at(acc[:, c], lin, vals[ok, c] * wt[ok])
-            np.add.at(wsum, lin, wt[ok])
-    mask = wsum > 0
-    out = np.zeros((Hh * W, C), np.float32)
-    out[mask] = (acc[mask] / wsum[mask, None]).astype(np.float32)
-    return out.reshape(Hh, W, C), mask.reshape(Hh, W)
+                acc[:, c] += np.bincount(lin, vals[ok, c] * wt[ok], bh * bw)
+            wsum += np.bincount(lin, wt[ok], bh * bw)
+    out = np.zeros((Hh, W, C), np.float32)
+    mask = np.zeros((Hh, W), bool)
+    m = wsum > 0
+    loc = np.zeros((bh * bw, C), np.float32)
+    loc[m] = (acc[m] / wsum[m, None]).astype(np.float32)
+    out[by0:by1, bx0:bx1] = loc.reshape(bh, bw, C)
+    mask[by0:by1, bx0:bx1] = m.reshape(bh, bw)
+    return out, mask
 
 
 def area_stretch(H, w, h):

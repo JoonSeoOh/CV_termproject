@@ -115,7 +115,9 @@ def sample_bilinear(img, x, y, fill=0.0):
     h, w = img.shape[:2]
     x = np.asarray(x, dtype=np.float64)
     y = np.asarray(y, dtype=np.float64)
-    inside = (x >= 0) & (x <= w - 1) & (y >= 0) & (y <= h - 1)
+    # a pixel covers [-0.5, +0.5] around its centre: within half a pixel of the outer centres the
+    # value is the edge pixel's (clamped), so the valid area matches nearest sampling and footprint()
+    inside = (x >= -0.5) & (x < w - 0.5) & (y >= -0.5) & (y < h - 0.5)
     xc = np.clip(x, 0, w - 1)
     yc = np.clip(y, 0, h - 1)
     x0 = np.minimum(np.floor(xc).astype(np.int64), w - 2)

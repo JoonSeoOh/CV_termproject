@@ -1,0 +1,5 @@
+reference,ref_index,canvas_w,canvas_h,canvas_Mpx,valid,frames_beyond_infinity,stretch_f0,stretch_f1,stretch_f2,stretch_f3,max_stretch
+first,0,8655,4579,39.6312,False,[3],1.0,1.6572,21.113,inf,inf
+middle,1,5117,2029,10.3824,True,[],1.6914,1.0,1.5372,4.6181,4.6181
+frame 2,2,8534,4095,34.9467,True,[],17.0442,1.5483,1.0,1.2177,17.0442
+frame 3,3,10811,4202,45.4278,False,[0],inf,4.9281,1.2627,1.0,inf

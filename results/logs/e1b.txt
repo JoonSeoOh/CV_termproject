@@ -1,0 +1,25 @@
+
+===== e1b =====
+| step | accepted | down 1.5x correct | down 1.5x prec | down 2.0x correct | down 2.0x prec | down 3.0x correct | down 3.0x prec | rot 15 correct | rot 15 prec | rot 30 correct | rot 30 prec | rot 90 correct | rot 90 prec | total correct | mean prec | motivating failure |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| lecture baseline | - | 70 | 0.440 | 356 | 0.822 | 36 | 0.263 | 180 | 0.714 | 634 | 0.856 | 973 | 0.982 | 2249 | 0.679 |  |
+| + scale window | yes | 514 | 0.840 | 377 | 0.895 | 152 | 0.752 | 319 | 0.826 | 700 | 0.879 | 957 | 0.981 | 3019 | 0.862 | 1.5x and 3x copies fail: the 16x16 window of the octave image covers a different region when the scale falls between octaves |
+| + bilinear sampling | no | 515 | 0.837 | 375 | 0.901 | 154 | 0.751 | 318 | 0.832 | 717 | 0.871 | 957 | 0.984 | 3036 | 0.863 | a rotated grid sampled with nearest pixels jitters by up to half a pixel |
+| + Lowe orientation window | yes | 554 | 0.838 | 385 | 0.887 | 181 | 0.733 | 434 | 0.838 | 798 | 0.860 | 968 | 0.984 | 3320 | 0.857 | 15 deg copies: orientation from an axis-aligned square depends on the rotation itself (corners enter/leave) |
+| + Gaussian weighting | no | 545 | 0.826 | 388 | 0.874 | 183 | 0.698 | 385 | 0.830 | 795 | 0.859 | 970 | 0.987 | 3266 | 0.846 | gradients at the window border jump in and out of the window under small shifts |
+| + trilinear binning | yes | 584 | 0.835 | 402 | 0.899 | 190 | 0.819 | 735 | 0.878 | 842 | 0.856 | 966 | 0.991 | 3719 | 0.880 | 15 deg copies: a gradient near a cell or bin boundary flips to the neighbouring bin |
+| + multiple orientations | yes | 744 | 0.847 | 483 | 0.908 | 228 | 0.835 | 1083 | 0.896 | 1067 | 0.874 | 1132 | 0.988 | 4737 | 0.891 | key-points with two similar histogram peaks get different dominant orientations in the two images |
+| + clip 0.2 | no | 746 | 0.850 | 485 | 0.905 | 226 | 0.804 | 1109 | 0.886 | 1071 | 0.876 | 1136 | 0.978 | 4773 | 0.883 | large gradient magnitudes dominate the descriptor (Lowe: non-linear illumination) |
+| + RootSIFT | no | 759 | 0.857 | 485 | 0.917 | 232 | 0.869 | 1131 | 0.888 | 1074 | 0.873 | 1133 | 0.992 | 4814 | 0.899 | Euclidean distance is dominated by large bins (Arandjelovic & Zisserman 2012) |
+| + sub-pixel refinement | no | 593 | 0.941 | 408 | 0.929 | 177 | 0.835 | 882 | 0.961 | 857 | 0.943 | 860 | 0.986 | 3777 | 0.933 | 3x copy: integer DoG positions are off by up to 2^o / 2 px in the original, beyond the 2 px tolerance |
+| + edge rejection r=10 | no | 512 | 0.889 | 327 | 0.940 | 177 | 0.847 | 775 | 0.922 | 716 | 0.916 | 749 | 0.989 | 3256 | 0.917 | many DoG extrema lie on edges and are poorly localized along them |
+| + double the input | yes | 2242 | 0.918 | 1362 | 0.910 | 723 | 0.873 | 2765 | 0.936 | 2873 | 0.929 | 3600 | 0.981 | 13565 | 0.925 | the 3x copy has few key-points at small scales |
+| step | accepted | down 1.5x correct | down 1.5x prec | down 2.0x correct | down 2.0x prec | down 3.0x correct | down 3.0x prec | rot 15 correct | rot 15 prec | rot 30 correct | rot 30 prec | rot 90 correct | rot 90 prec | total correct | mean prec | motivating failure |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| final | - | 2242 | 0.918 | 1362 | 0.910 | 723 | 0.873 | 2765 | 0.936 | 2873 | 0.929 | 3600 | 0.981 | 13565 | 0.925 |  |
+| final - scale window | - | 190 | 0.403 | 1211 | 0.825 | 94 | 0.235 | 2203 | 0.912 | 2456 | 0.918 | 3622 | 0.976 | 9776 | 0.711 |  |
+| final - Lowe orientation window | - | 2353 | 0.918 | 1494 | 0.908 | 753 | 0.857 | 2890 | 0.928 | 2778 | 0.920 | 3903 | 0.984 | 14171 | 0.919 |  |
+| final - trilinear binning | - | 2107 | 0.927 | 1304 | 0.900 | 681 | 0.794 | 2163 | 0.931 | 2669 | 0.933 | 3601 | 0.983 | 12525 | 0.911 |  |
+| final - multiple orientations | - | 1717 | 0.919 | 1089 | 0.882 | 570 | 0.868 | 1689 | 0.923 | 2200 | 0.920 | 2950 | 0.983 | 10215 | 0.916 |  |
+| final - double the input | - | 744 | 0.847 | 483 | 0.908 | 228 | 0.835 | 1083 | 0.896 | 1067 | 0.874 | 1132 | 0.988 | 4737 | 0.891 |  |
+(e1b took 40.3 s)

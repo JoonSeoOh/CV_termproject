@@ -1,0 +1,13 @@
+step,accepted,down 1.5x correct,down 1.5x prec,down 2.0x correct,down 2.0x prec,down 3.0x correct,down 3.0x prec,rot 15 correct,rot 15 prec,rot 30 correct,rot 30 prec,rot 90 correct,rot 90 prec,total correct,mean prec,motivating failure
+lecture baseline,-,70,0.4403,356,0.8222,36,0.2628,180,0.7143,634,0.8556,973,0.9818,2249,0.6795,
++ scale window,yes,514,0.8399,377,0.8955,152,0.7525,319,0.8264,700,0.8794,957,0.9805,3019,0.8624,1.5x and 3x copies fail: the 16x16 window of the octave image covers a different region when the scale falls between octaves
++ bilinear sampling,no,515,0.8374,375,0.9014,154,0.7512,318,0.8325,717,0.8712,957,0.9836,3036,0.8629,a rotated grid sampled with nearest pixels jitters by up to half a pixel
++ Lowe orientation window,yes,554,0.8381,385,0.8871,181,0.7328,434,0.8378,798,0.8599,968,0.9837,3320,0.8566,15 deg copies: orientation from an axis-aligned square depends on the rotation itself (corners enter/leave)
++ Gaussian weighting,no,545,0.8258,388,0.8739,183,0.6985,385,0.8297,795,0.8585,970,0.9868,3266,0.8455,gradients at the window border jump in and out of the window under small shifts
++ trilinear binning,yes,584,0.8355,402,0.8993,190,0.819,735,0.8781,842,0.8557,966,0.9908,3719,0.8797,15 deg copies: a gradient near a cell or bin boundary flips to the neighbouring bin
++ multiple orientations,yes,744,0.8474,483,0.9079,228,0.8352,1083,0.8958,1067,0.8739,1132,0.9878,4737,0.8913,key-points with two similar histogram peaks get different dominant orientations in the two images
++ clip 0.2,no,746,0.8497,485,0.9049,226,0.8043,1109,0.8858,1071,0.8764,1136,0.9785,4773,0.8832,large gradient magnitudes dominate the descriptor (Lowe: non-linear illumination)
++ RootSIFT,no,759,0.8567,485,0.9168,232,0.8689,1131,0.8878,1074,0.8732,1133,0.9921,4814,0.8992,Euclidean distance is dominated by large bins (Arandjelovic & Zisserman 2012)
++ sub-pixel refinement,no,593,0.9413,408,0.9294,177,0.8349,882,0.9608,857,0.9428,860,0.9862,3777,0.9326,"3x copy: integer DoG positions are off by up to 2^o / 2 px in the original, beyond the 2 px tolerance"
++ edge rejection r=10,no,512,0.8889,327,0.9397,177,0.8469,775,0.9215,716,0.9156,749,0.9894,3256,0.917,many DoG extrema lie on edges and are poorly localized along them
++ double the input,yes,2242,0.9181,1362,0.9104,723,0.8732,2765,0.9363,2873,0.9286,3600,0.9809,13565,0.9246,the 3x copy has few key-points at small scales

@@ -1,0 +1,25 @@
+{
+ "final_descriptor": {
+  "window": "scale",
+  "orient_lowe": true,
+  "interp": false,
+  "gauss_weight": false,
+  "trilinear": true,
+  "multi_orient": true,
+  "clip": 0.0,
+  "rootsift": false,
+  "magnification": 3.0
+ },
+ "final_detector": {
+  "upsample": true
+ },
+ "accepted": [
+  "scale window",
+  "Lowe orientation window",
+  "trilinear binning",
+  "multiple orientations",
+  "double the input"
+ ],
+ "ratio": 0.75,
+ "acceptance_rule": "total correct +2% and mean precision >= previous - 0.02"
+}
