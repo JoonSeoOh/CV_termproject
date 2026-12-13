@@ -139,3 +139,29 @@
     - 기준선에서 15°가 30°보다 낮은 이유는 아직 미확인 (조사 예정).
     - 이 순서는 예비 실험. 최종 E1b는 "실패를 보고 → 개선 하나 추가" 순서로 기록하고 ablation도 추가.
 - **다음 단계**: 체이닝, 캔버스, 워핑, 블렌딩 → 첫 파노라마
+
+### [세션 4 계속] 체이닝, 캔버스, 워핑, 블렌딩 구현 → 첫 파노라마
+- **수행 (구현)**:
+  - `panorama/warp.py`:
+    - `chain_homographies()`: 기준 프레임 왼쪽은 H_pairs를 곱하고, 오른쪽은 역행렬을 곱함
+    - `compute_canvas()`: 모든 프레임 모서리를 투영한 bbox + translation T. 모서리가 w≤0으로 가면(기준 광축에서 90° 넘음) `valid=False`로 표시하고 캔버스 크기 상한 적용 → E8 대비
+    - `warp_inverse()`: bbox 안 캔버스 픽셀마다 H⁻¹로 원본 좌표를 구해 bilinear/nearest 샘플링
+    - `warp_forward()`: 원본 픽셀마다 H로 보내고, nearest(겹치면 평균) 또는 bilinear splatting(가중치 정규화)
+    - `footprint()`: hole 판정용, 원래 값이 있어야 하는 캔버스 영역 (E5)
+    - `area_stretch()`: E8용
+  - `panorama/blend.py`: 프레임을 sweep 순서대로 하나씩 합성. 겹침의 행별 중앙에 seam, α가 band 폭에 걸쳐 1→0으로 선형 감소. band=0은 hard seam, "whole"은 강의 7장 36쪽처럼 겹침 전체 α=0.5, "feather"는 겹침 전체에 걸친 선형 감소.
+    - 해석 메모: 강의 36쪽 α맵은 겹침 영역이 균일한 회색(0.5)으로 보임 → "whole overlap as in class"를 α=0.5 평균으로 해석하고, 선형 feather도 같이 비교 예정.
+  - `panorama/pipeline.py`: 단계마다 함수 하나 (`detect`, `describe`, `match`, `homography`, `chain`, `warp_all`, `blend`), `Config` 데이터클래스, `run_panorama()`.
+    - 기본값: SIFT, FINAL_DESC(scale 윈도우 + orient_lowe + trilinear + multi_orient, 예비), ratio 0.75, RANSAC 2000회, τ=3, 재적합 on, 정규화 on, 가운데 기준, inverse+bilinear, band 50.
+    - `reference_index("middle")` = (n−1)//2 → 4장이면 frame 1 (src 143).
+- **결과: 첫 Set 1 파노라마** (`results/panorama_set1_v0.jpg`, 캔버스 5126×2013, 6.8초)
+
+  | 쌍 | 키포인트 | 매칭 | 인라이어 | 비율 | 필요 반복(p=0.99) |
+  |---|---|---|---|---|---|
+  | 0-1 | 1524 / 1905 | 573 | 304 | 0.53 | 56 |
+  | 1-2 | 1905 / 1831 | 548 | 312 | 0.57 | 42 |
+  | 2-3 | 1831 / 1466 | 447 | 216 | 0.48 | 83 |
+
+  - 육안 확인: 차, 간판, 도로선이 자연스럽게 이어짐. 오른쪽 끝(frame 3, 엘리베이터 문)이 크게 늘어남. 기준이 frame 1이라 오른쪽이 기준에서 더 멀기 때문 → E8에서 정량화.
+  - 기술자 개선 후 인라이어 비율이 0.33(기준선, 세션 3)에서 0.53으로 오름.
+- **다음 단계**: `run.py` CLI와 실험 스크립트(E2~E9), 체크포인트 찍는 도구, E1a/E1b 정식 실험
