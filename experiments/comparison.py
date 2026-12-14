@@ -680,13 +680,21 @@ def e7(intervals=(5, 15, 30, 60)):
         rows.append(r)
     save_table(d, rows)
     fig, ax = plt.subplots(1, 2, figsize=(10, 3.8))
-    x = [r["interval"] for r in rows]
-    ax[0].plot(x, [r["inliers_per_pair_mean"] for r in rows], "-o"); ax[0].set_title("inliers per pair")
-    key = "checkpoint_err_last_px" if "checkpoint_err_last_px" in rows[0] else "corner_dev_vs_direct_px"
-    ax[1].plot(x, [r[key] for r in rows], "-o", color="tab:red")
-    ax[1].set_title("accumulated error at the last frame (" + ("check points" if key.startswith("check") else "vs direct H, corners") + ")")
+    x = np.arange(len(rows))
+    labels = [f"{r['interval']}\n({r['pairs_chained']} H)" for r in rows]
+    ax[0].plot(x, [r["inliers_per_pair_mean"] for r in rows], "-o"); ax[0].set_title("inliers per pair (mean)")
+    if "far_err_last_px" in rows[0]:
+        ax[1].plot(x, [r["far_err_last_px"] for r in rows], "-o", color="tab:blue", label="far points (#1-3)")
+        ax[1].plot(x, [r["near_err_last_px"] for r in rows], "-o", color="tab:red", label="near points (#4-5)")
+        ax[1].axhline(rows[0]["direct_H_far_err_px"], color="tab:blue", ls="--", lw=1, label="direct H 300->180, far")
+        ax[1].axhline(rows[0]["direct_H_near_err_px"], color="tab:red", ls="--", lw=1, label="direct H 300->180, near")
+        ax[1].set_ylabel("check-point error [px]"); ax[1].legend(fontsize=8); ax[1].set_ylim(bottom=0)
+        ax[1].set_title("accumulated error at the last frame (src 300 -> 180)")
+    else:
+        ax[1].plot(x, [r["corner_dev_vs_direct_px"] for r in rows], "-o", color="tab:red")
+        ax[1].set_title("accumulated error at the last frame (vs direct H, corners)")
     for a in ax:
-        a.set_xlabel("frame interval"); a.set_xscale("log"); a.set_xticks(x, [str(v) for v in x])
+        a.set_xlabel("frame interval (homographies chained)"); a.set_xticks(x, labels)
     fig.tight_layout(); fig.savefig(os.path.join(d, "e7.png"), dpi=150); plt.close(fig)
     if not cps:
         print("E7: check-point error needs data/checkpoints_e7.json (python tools/mark_checkpoints.py e7)")
