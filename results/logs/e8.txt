@@ -1,9 +1,0 @@
-
-===== e8 =====
-| reference | ref_index | canvas_w | canvas_h | canvas_Mpx | valid | frames_beyond_infinity | stretch_f0 | stretch_f1 | stretch_f2 | stretch_f3 | max_stretch |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| first | 0 | 9297 | 4401 | 40.916 | False | [3] | 1.000 | 1.615 | 18.981 | inf | inf |
-| middle | 1 | 5333 | 2187 | 11.663 | True | [] | 1.606 | 1.000 | 1.582 | 5.250 | 5.250 |
-| frame 2 | 2 | 8293 | 4099 | 33.993 | True | [] | 17.134 | 1.606 | 1.000 | 1.230 | 17.134 |
-| frame 3 | 3 | 11114 | 3651 | 40.577 | False | [0] | inf | 6.226 | 1.301 | 1.000 | inf |
-(e8 took 24.8 s)

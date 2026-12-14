@@ -14,10 +14,10 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from .homography import ransac_homography, dlt, project, normalize_points, transfer_error
-from .warp import compute_canvas, warp_inverse, footprint, frame_corners
-from .pipeline import Config, features, match, pairwise, chain, run_panorama, save_image
-from .experiments import (outdir, save_table, save_json, load_frames, load_checkpoints, reproj_error,
+from panorama.homography import ransac_homography, dlt, project, normalize_points, transfer_error
+from panorama.warp import compute_canvas, warp_inverse, footprint, frame_corners
+from panorama.pipeline import Config, features, match, pairwise, chain, run_panorama, save_image
+from .comparison import (outdir, save_table, save_json, load_frames, load_checkpoints, reproj_error,
                           SET1, SET2)
 
 

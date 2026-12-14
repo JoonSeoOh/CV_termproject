@@ -12,10 +12,7 @@ Experiments: e1a e1b e2 e3 e4 e5 e6 e7 e8 e9 verify extras
 import argparse
 import time
 
-from panorama.experiments import EXPERIMENTS
-from panorama.checks import CHECKS
-
-EXPERIMENTS = {**EXPERIMENTS, **CHECKS}
+from experiments import EXPERIMENTS
 
 
 def main():

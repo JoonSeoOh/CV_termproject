@@ -1,4 +1,4 @@
-"""Experiments E1a-E9. Each function writes results/<exp>/ (table.csv, stats.json, figures)."""
+"""Comparison experiments E1a-E9 (handout 2.3). Each function writes results/<exp>/ (table.csv, stats.json, figures)."""
 import csv
 import json
 import os
@@ -9,15 +9,15 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from .filters import load_gray
-from .detect import harris, sift_detect
-from .describe import sift_describe, BASELINE
-from .match import match_ratio
-from .homography import ransac_homography, project, transfer_error, needed_iterations, dlt
-from .warp import (chain_homographies, compute_canvas, warp_inverse, warp_forward, footprint,
+from panorama.filters import load_gray
+from panorama.detect import harris, sift_detect
+from panorama.describe import sift_describe, BASELINE
+from panorama.match import match_ratio
+from panorama.homography import ransac_homography, project, transfer_error, needed_iterations, dlt
+from panorama.warp import (chain_homographies, compute_canvas, warp_inverse, warp_forward, footprint,
                    area_stretch, project_h, frame_corners)
-from .blend import blend_all, alpha_map, _row_extent
-from .pipeline import (Config, FINAL_DESC, list_frames, features, match, pairwise, run_panorama,
+from panorama.blend import blend_all, alpha_map, _row_extent
+from panorama.pipeline import (Config, FINAL_DESC, list_frames, features, match, pairwise, run_panorama,
                        warp_all, blend, chain, save_image)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
