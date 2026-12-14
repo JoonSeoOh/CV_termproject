@@ -13,6 +13,7 @@
     "iterations": 2000,
     "first_best_iter": 1601,
     "n_matches": 1337,
+    "degenerate_samples": 3,
     "inliers_sample_model": 1198,
     "H_sample_model": [
      [
@@ -43,6 +44,7 @@
     "iterations": 2000,
     "first_best_iter": 49,
     "n_matches": 1485,
+    "degenerate_samples": 3,
     "inliers_sample_model": 1342,
     "H_sample_model": [
      [
@@ -73,6 +75,7 @@
     "iterations": 2000,
     "first_best_iter": 558,
     "n_matches": 1059,
+    "degenerate_samples": 5,
     "inliers_sample_model": 935,
     "H_sample_model": [
      [
@@ -168,6 +171,7 @@
     "iterations": 2000,
     "first_best_iter": 510,
     "n_matches": 653,
+    "degenerate_samples": 7,
     "inliers_sample_model": 387,
     "H_sample_model": [
      [
@@ -198,6 +202,7 @@
     "iterations": 2000,
     "first_best_iter": 149,
     "n_matches": 754,
+    "degenerate_samples": 13,
     "inliers_sample_model": 419,
     "H_sample_model": [
      [

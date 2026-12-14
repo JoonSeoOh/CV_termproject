@@ -11,6 +11,7 @@
    "iterations": 2000,
    "first_best_iter": 510,
    "n_matches": 653,
+   "degenerate_samples": 7,
    "inliers_sample_model": 387,
    "H_sample_model": [
     [
@@ -41,6 +42,7 @@
    "iterations": 2000,
    "first_best_iter": 149,
    "n_matches": 754,
+   "degenerate_samples": 13,
    "inliers_sample_model": 419,
    "H_sample_model": [
     [

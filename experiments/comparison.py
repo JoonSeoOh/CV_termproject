@@ -277,7 +277,7 @@ def e1b(ratio=0.75):
     save_table(d, rows, "steps")
     # ablation: remove each accepted improvement from the final version
     abl = [row("final", "-", cur)]
-    from .describe import DescriptorConfig
+    from panorama.describe import DescriptorConfig
     defaults = DescriptorConfig()
     for name, kind, change in accepted:
         if kind == "desc":
@@ -610,7 +610,7 @@ def e6(bands=(0, 10, 50, 200, "feather", "whole")):
     for b in bands:
         out, m = warped[0].copy(), masks[0].copy()
         jumps, ghosts, diffs = [], [], []
-        from .blend import blend_pair
+        from panorama.blend import blend_pair
         for i in range(1, len(warped)):
             new, m_new, _ = blend_pair(out, m, warped[i], masks[i], b)
             j, gh, df = _seam_metrics(out, m, warped[i], masks[i], new, b)
@@ -664,7 +664,7 @@ def e7(intervals=(5, 15, 30, 60)):
         if direct is None:     # direct estimate between the two end frames, for a second view of drift
             fa, fb = features(grays[-1], cfg), features(grays[0], cfg)
             m = match(fa[1], fb[1], cfg)
-            direct, _, _ = ransac_homography(fa[0].xy[m[:, 0]], fb[0].xy[m[:, 1]], 5000, 3.0)
+            direct, _, _ = ransac_homography(fa[0].xy[m[:, 0]], fb[0].xy[m[:, 1]], 5000, cfg.tau)
         c = frame_corners(1280, 720)
         r = {"interval": n, "pairs_chained": len(H_pairs),
              "inliers_per_pair_mean": float(np.mean([s["inliers"] for s in stats])),
